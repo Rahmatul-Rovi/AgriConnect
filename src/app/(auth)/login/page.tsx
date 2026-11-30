@@ -1,0 +1,57 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { toast } from "sonner";
+import Input from "@/src/components/ui/Input";
+import Button from "@/src/components/ui/Button";
+
+export default function LoginPage() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const [loading, setLoading] = useState(false);
+
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setLoading(true);
+    const form = new FormData(e.currentTarget);
+
+    const res = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: form.get("email"), password: form.get("password") }),
+    });
+    const data = await res.json();
+    setLoading(false);
+
+    if (!res.ok) return toast.error(data.error ?? "Login failed");
+
+    toast.success("Welcome back!");
+    const next = params.get("next");
+    router.push(next && next.startsWith("/") ? next : data.redirect);
+    router.refresh();
+  }
+
+  return (
+    <div>
+      <h1 className="text-3xl font-bold text-ink">Welcome back</h1>
+      <p className="mt-2 text-ink-muted">Login to continue to your AgriConnect account.</p>
+
+      <form onSubmit={onSubmit} className="mt-8 space-y-5">
+        <Input label="Email" name="email" type="email" placeholder="you@example.com" required />
+        <Input label="Password" name="password" type="password" placeholder="••••••••" required />
+        <Button type="submit" size="lg" loading={loading} className="w-full">
+          Login
+        </Button>
+      </form>
+
+      <p className="mt-6 text-center text-sm text-ink-muted">
+        New to AgriConnect?{" "}
+        <Link href="/register" className="font-semibold text-primary-700 hover:underline">
+          Create an account
+        </Link>
+      </p>
+    </div>
+  );
+}
