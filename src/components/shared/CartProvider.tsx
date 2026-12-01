@@ -18,6 +18,7 @@ interface CartCtx {
   items: CartItem[];
   count: number;
   total: number;
+    ready: boolean;
   add: (item: Omit<CartItem, "quantity">, qty?: number) => void;
   setQty: (productId: number, qty: number) => void;
   remove: (productId: number) => void;
@@ -75,6 +76,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo(
     () => ({
       items,
+            ready,
       count: items.reduce((s, i) => s + i.quantity, 0),
       total: items.reduce((s, i) => s + i.quantity * i.price, 0),
       add,
@@ -82,7 +84,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       remove,
       clear,
     }),
-    [items, add, setQty, remove, clear]
+    [items, ready, add, setQty, remove, clear]
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

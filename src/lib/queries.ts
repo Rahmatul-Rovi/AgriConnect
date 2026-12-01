@@ -37,3 +37,49 @@ export async function getMarketStats() {
       (SELECT COUNT(*) FROM products WHERE is_active)::int AS products`;
   return row as { sellers: number; products: number };
 }
+
+
+export interface ProductDetail {
+  id: number;
+  name: string;
+  description: string | null;
+  price: string;
+  unit: string;
+  stock: number;
+  image_url: string | null;
+  category_id: number | null;
+  category_name: string | null;
+  category_slug: string | null;
+  seller_id: number;
+  store_name: string;
+  store_address: string | null;
+  store_description: string | null;
+}
+
+export async function getProductById(id: number) {
+  const rows = await sql`
+    SELECT p.id, p.name, p.description, p.price, p.unit, p.stock, p.image_url,
+           p.category_id, c.name AS category_name, c.slug AS category_slug,
+           s.id AS seller_id, s.store_name, s.address AS store_address,
+           s.description AS store_description
+    FROM products p
+    JOIN sellers s ON s.id = p.seller_id AND s.status = 'approved'
+    LEFT JOIN categories c ON c.id = p.category_id
+    WHERE p.id = ${id} AND p.is_active`;
+  return rows[0] as ProductDetail | undefined;
+}
+
+export async function getRelatedProducts(categoryId: number | null, excludeId: number, limit = 4) {
+  if (!categoryId) return [] as ProductRow[];
+  const rows = await sql`
+    SELECT p.id, p.name, p.price, p.unit, p.stock, p.image_url,
+           s.store_name, c.slug AS category_slug
+    FROM products p
+    JOIN sellers s ON s.id = p.seller_id AND s.status = 'approved'
+    LEFT JOIN categories c ON c.id = p.category_id
+    WHERE p.is_active AND p.stock > 0
+      AND p.category_id = ${categoryId} AND p.id <> ${excludeId}
+    ORDER BY p.created_at DESC
+    LIMIT ${limit}`;
+  return rows as ProductRow[];
+}
