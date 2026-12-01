@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
-import Button from "@/src/components/ui/Button";
+import Button from "../ui/Button";
 
 export default function LogoutButton() {
   const router = useRouter();

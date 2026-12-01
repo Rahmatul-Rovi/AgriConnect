@@ -1,10 +1,11 @@
-import CategoryGrid from "@/src/components/home/CategoryGrid";
-import FreshArrivals from "@/src/components/home/FreshArrivals";
-import Hero from "@/src/components/home/Hero";
-import HowItWorks from "@/src/components/home/HowItWorks";
-import SellerCTA from "@/src/components/home/SellerCTA";
-import TrustStrip from "@/src/components/home/TrustStrip";
-import { getCategoriesWithCount, getLatestProducts, getMarketStats } from "@/src/lib/queries";
+import CategoryGrid from "@/components/home/CategoryGrid";
+import FreshArrivals from "@/components/home/FreshArrivals";
+import Hero from "@/components/home/Hero";
+import HowItWorks from "@/components/home/HowItWorks";
+import SellerCTA from "@/components/home/SellerCTA";
+import TrustStrip from "@/components/home/TrustStrip";
+import { getCategoriesWithCount, getLatestProducts, getMarketStats } from "@/lib/queries";
+
 
 
 export const dynamic = "force-dynamic";

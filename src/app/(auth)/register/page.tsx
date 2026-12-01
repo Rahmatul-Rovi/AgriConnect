@@ -6,9 +6,9 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import clsx from "clsx";
 import { ShoppingBag, Store } from "lucide-react";
-import Input from "@/src/components/ui/Input";
-import Button from "@/src/components/ui/Button";
-import GoogleButton from "@/src/components/shared/GoogleButton";
+import Input from "@/components/ui/Input";
+import Button from "@/components/ui/Button";
+import GoogleButton from "@/components/shared/GoogleButton";
 
 export default function RegisterPage() {
   const router = useRouter();

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import SectionHeading from "./SectionHeading";
-import { CategoryRow } from "@/src/lib/queries";
-import { categoryEmoji } from "@/src/lib/format";
+import { categoryEmoji } from "@/lib/format";
 
 export default function CategoryGrid({ categories }: { categories: CategoryRow[] }) {
   return (
