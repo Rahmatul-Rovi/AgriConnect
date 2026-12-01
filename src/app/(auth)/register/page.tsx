@@ -8,6 +8,7 @@ import clsx from "clsx";
 import { ShoppingBag, Store } from "lucide-react";
 import Input from "@/src/components/ui/Input";
 import Button from "@/src/components/ui/Button";
+import GoogleButton from "@/src/components/shared/GoogleButton";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -71,6 +72,13 @@ export default function RegisterPage() {
           </button>
         ))}
       </div>
+
+      <div className="mt-8">
+  <GoogleButton />
+</div>
+<div className="my-6 flex items-center gap-3 text-xs text-ink-muted">
+  <span className="h-px flex-1 bg-line" /> OR <span className="h-px flex-1 bg-line" />
+</div>
 
       <form onSubmit={onSubmit} className="mt-6 space-y-4">
         <Input label="Full name" name="name" placeholder="Your name" required />
