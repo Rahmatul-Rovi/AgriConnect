@@ -1,0 +1,136 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { CheckCircle2, ChevronLeft, Store, MapPin, Phone, Banknote } from "lucide-react";
+import { sql } from "@/lib/db";
+import { getSession } from "@/lib/auth";
+import { taka, formatDate, deriveOrderStatus } from "@/lib/format";
+import StatusBadge from "@/components/shared/StatusBadge";
+
+export const dynamic = "force-dynamic";
+
+interface Item {
+  id: number;
+  product_id: number | null;
+  product_name: string;
+  quantity: number;
+  unit_price: string;
+  subtotal: string;
+  status: string;
+  store_name: string;
+}
+
+export default async function OrderDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ placed?: string }>;
+}) {
+  const session = await getSession();
+  if (!session) redirect("/login?next=/orders");
+
+  const { id } = await params;
+  const sp = await searchParams;
+  const orderId = Number(id);
+  if (!Number.isInteger(orderId) || orderId <= 0) notFound();
+
+  // customer_id check: onno kono customer er order dekha jabe na
+  const [order] = await sql`
+    SELECT * FROM orders WHERE id = ${orderId} AND customer_id = ${session.userId}`;
+  if (!order) notFound();
+
+  const items = (await sql`
+    SELECT oi.id, oi.product_id, oi.product_name, oi.quantity, oi.unit_price, oi.subtotal, oi.status, s.store_name
+    FROM order_items oi
+    JOIN sellers s ON s.id = oi.seller_id
+    WHERE oi.order_id = ${orderId}
+    ORDER BY s.store_name, oi.id`) as Item[];
+
+  const byStore = new Map<string, Item[]>();
+  for (const i of items) byStore.set(i.store_name, [...(byStore.get(i.store_name) ?? []), i]);
+
+  const overall = deriveOrderStatus(items.map((i) => i.status));
+
+  return (
+    <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+      <Link href="/orders" className="inline-flex items-center gap-1 text-sm font-medium text-ink-muted hover:text-primary-700">
+        <ChevronLeft className="h-4 w-4" /> All orders
+      </Link>
+
+      {sp.placed === "1" && (
+        <div className="mt-5 flex items-start gap-3 rounded-2xl border border-primary-200 bg-primary-50 p-5">
+          <CheckCircle2 className="mt-0.5 h-6 w-6 text-primary-600" />
+          <div>
+            <p className="font-semibold text-primary-900">Thank you! Your order has been placed.</p>
+            <p className="text-sm text-primary-800/80">Sellers will confirm your items shortly.</p>
+          </div>
+        </div>
+      )}
+
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-bold text-ink">Order #{order.id}</h1>
+          <p className="mt-1 text-sm text-ink-muted">Placed on {formatDate(order.created_at)}</p>
+        </div>
+        <StatusBadge status={overall} />
+      </div>
+
+      <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_320px]">
+        <div className="space-y-5">
+          {[...byStore.entries()].map(([store, list]) => (
+            <section key={store} className="overflow-hidden rounded-2xl border border-line bg-white">
+              <header className="flex items-center gap-2 border-b border-line bg-primary-50/60 px-5 py-3 text-sm font-semibold text-primary-900">
+                <Store className="h-4 w-4" /> {store}
+              </header>
+              <ul className="divide-y divide-line">
+                {list.map((i) => (
+                  <li key={i.id} className="flex items-center justify-between gap-4 p-5">
+                    <div>
+                      {i.product_id ? (
+                        <Link href={`/products/${i.product_id}`} className="font-semibold text-ink hover:text-primary-700">
+                          {i.product_name}
+                        </Link>
+                      ) : (
+                        <p className="font-semibold text-ink">{i.product_name}</p>
+                      )}
+                      <p className="mt-0.5 text-sm text-ink-muted">
+                        {taka(i.unit_price)} × {i.quantity}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <StatusBadge status={i.status} />
+                      <span className="w-24 text-right font-bold text-ink">{taka(i.subtotal)}</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+
+        <aside className="h-fit space-y-5 rounded-2xl border border-line bg-white p-6">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">Delivery to</p>
+            <p className="mt-2 font-semibold text-ink">{order.shipping_name}</p>
+            <p className="mt-1 flex items-center gap-1.5 text-sm text-ink-muted">
+              <Phone className="h-3.5 w-3.5" /> {order.shipping_phone}
+            </p>
+            <p className="mt-1 flex items-start gap-1.5 text-sm text-ink-muted">
+              <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {order.shipping_address}
+            </p>
+          </div>
+
+          <div className="border-t border-line pt-5">
+            <p className="flex items-center gap-1.5 text-sm text-ink-muted">
+              <Banknote className="h-4 w-4" /> {order.payment_method === "COD" ? "Cash on delivery" : order.payment_method}
+            </p>
+            <div className="mt-3 flex items-center justify-between">
+              <span className="font-semibold text-ink">Total</span>
+              <span className="text-2xl font-bold text-primary-700">{taka(order.total)}</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+  );
+}

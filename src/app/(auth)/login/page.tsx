@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import Input from "@/src/components/ui/Input";
-import Button from "@/src/components/ui/Button";
-import GoogleButton from "@/src/components/shared/GoogleButton";
+import Input from "@/components/ui/Input";
+import Button from "@/components/ui/Button";
+import GoogleButton from "@/components/shared/GoogleButton";
 
 export default function LoginPage() {
   const router = useRouter();
