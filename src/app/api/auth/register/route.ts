@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
-import { sql } from "@/src/lib/db";
-import { signToken } from "@/src/lib/jwt";
-import { homeForRole, setSessionCookie } from "@/src/lib/auth";
+import { sql } from "@/lib/db";
+import { signToken } from "@/lib/jwt";
+import { homeForRole, setSessionCookie } from "@/lib/auth";
 
 const schema = z
   .object({

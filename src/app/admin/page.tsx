@@ -1,5 +1,5 @@
-import LogoutButton from "@/src/components/shared/LogoutButton";
-import { getSession } from "@/src/lib/auth";
+import LogoutButton from "@/components/shared/LogoutButton";
+import { getSession } from "@/lib/auth";
 
 
 export default async function AdminPage() {

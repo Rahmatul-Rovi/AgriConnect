@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { sql } from "@/src/lib/db";
-import { signToken } from "@/src/lib/jwt";
-import { homeForRole, setSessionCookie } from "@/src/lib/auth";
+import { sql } from "@/lib/db";
+import { signToken } from "@/lib/jwt";
+import { homeForRole, setSessionCookie } from "@/lib/auth";
 
 export async function GET(req: Request) {
   const origin = process.env.NEXT_PUBLIC_APP_URL!;
