@@ -1,6 +1,6 @@
 import Link from "next/link";
 import SectionHeading from "./SectionHeading";
-import { categoryEmoji } from "@/lib/format";
+import CategoryIcon from "@/components/shared/CategoryIcon";
 
 export interface CategoryRow {
   slug: string;
@@ -25,9 +25,11 @@ export default function CategoryGrid({ categories }: { categories: CategoryRow[]
             href={`/products?category=${c.slug}`}
             className="group relative flex flex-col items-center rounded-3xl border border-primary-100/80 bg-white p-5 text-center shadow-sm shadow-primary-950/[0.03] transition-all duration-300 hover:-translate-y-1.5 hover:border-primary-300 hover:bg-gradient-to-b hover:from-primary-50/40 hover:to-white hover:shadow-xl hover:shadow-primary-900/10"
           >
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-primary-100/80 bg-primary-50/90 text-4xl shadow-inner transition-all duration-300 group-hover:scale-110 group-hover:border-primary-200 group-hover:bg-primary-100/80">
-              {categoryEmoji(c.slug)}
-            </div>
+            <CategoryIcon
+              slug={c.slug}
+              size="md"
+              className="ring-1 ring-black/5 transition-transform duration-300 group-hover:scale-110"
+            />
 
             <p className="mt-3.5 line-clamp-1 text-sm font-bold text-ink transition-colors group-hover:text-primary-700">
               {c.name}

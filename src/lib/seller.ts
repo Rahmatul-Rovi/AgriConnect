@@ -14,14 +14,13 @@ export interface SellerRow {
 
 export async function getCurrentSeller(): Promise<SellerRow | null> {
   const session = await getSession();
-  if (!session || session.role !== "seller") return null;
+  if (!session) return null;
   const rows = await sql`
     SELECT id, user_id, store_name, description, address, logo_url, status
     FROM sellers WHERE user_id = ${session.userId}`;
   return (rows[0] as SellerRow | undefined) ?? null;
 }
 
-// API route er guard: approved seller chara kono write hobe na
 export async function sellerGuard(): Promise<
   { seller: SellerRow; error: null } | { seller: null; error: NextResponse }
 > {

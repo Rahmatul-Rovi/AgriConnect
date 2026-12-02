@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Store } from "lucide-react";
 import { taka, categoryEmoji } from "../../lib/format";
 import AddToCartButton from "./AddToCartButton";
+import CategoryIcon from "./CategoryIcon";
 
 export interface ProductRow {
   id: number;
@@ -22,7 +23,9 @@ export default function ProductCard({ p }: { p: ProductRow }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={p.image_url} alt={p.name} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
         ) : (
-          <div className="flex h-full items-center justify-center text-6xl">{categoryEmoji(p.category_slug)}</div>
+          <div className="flex h-full items-center justify-center">
+  <CategoryIcon slug={p.category_slug} size="lg" />
+</div>
         )}
         {p.stock > 0 && p.stock <= 10 && (
           <span className="absolute left-3 top-3 rounded-full bg-accent-400 px-2.5 py-1 text-xs font-semibold text-primary-950">

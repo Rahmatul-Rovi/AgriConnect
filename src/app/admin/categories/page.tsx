@@ -3,6 +3,7 @@ import { categoryEmoji } from "@/lib/format";
 import PageHeader from "@/components/seller/PageHeader";
 import CategoryForm from "@/components/admin/CategoryForm";
 import DeleteButton from "@/components/seller/DeleteButton";
+import CategoryIcon from "@/components/shared/CategoryIcon";
 
 export const dynamic = "force-dynamic";
 
@@ -31,9 +32,7 @@ export default async function AdminCategoriesPage() {
             {categories.map((c) => (
               <li key={c.id} className="flex items-center justify-between gap-3 px-5 py-3.5">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-50 text-xl">
-                    {categoryEmoji(c.slug)}
-                  </span>
+                <CategoryIcon slug={c.slug} size="sm" />
                   <div>
                     <p className="text-sm font-semibold text-ink">{c.name}</p>
                     <p className="text-xs text-ink-muted">{c.products} products</p>

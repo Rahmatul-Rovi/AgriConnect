@@ -1,10 +1,19 @@
 import { cookies } from "next/headers";
+import { sql } from "./db";
 import { COOKIE_NAME, verifyToken, type Session } from "./jwt";
 
 export async function getSession(): Promise<Session | null> {
   const store = await cookies();
   const token = store.get(COOKIE_NAME)?.value;
-  return token ? verifyToken(token) : null;
+  if (!token) return null;
+
+  const payload = await verifyToken(token);
+  if (!payload) return null;
+
+  const rows = await sql`SELECT name, role FROM users WHERE id = ${payload.userId}`;
+  if (rows.length === 0) return null;
+
+  return { userId: payload.userId, name: rows[0].name, role: rows[0].role };
 }
 
 export async function setSessionCookie(token: string) {
