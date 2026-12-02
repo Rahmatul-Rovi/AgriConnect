@@ -13,6 +13,8 @@ export async function GET(req: Request) {
   const store = await cookies();
   const savedState = store.get("g_state")?.value;
   store.delete("g_state");
+  const nextCookie = store.get("g_next")?.value;
+store.delete("g_next");
 
   const fail = (msg: string) =>
     NextResponse.redirect(`${origin}/login?error=${encodeURIComponent(msg)}`);
@@ -65,5 +67,6 @@ export async function GET(req: Request) {
   const token = await signToken({ userId: user.id, role: user.role, name: user.name });
   await setSessionCookie(token);
 
-  return NextResponse.redirect(`${origin}${homeForRole(user.role)}`);
+  const safeNext = nextCookie && nextCookie.startsWith("/") && !nextCookie.startsWith("//") ? nextCookie : null;
+return NextResponse.redirect(`${origin}${safeNext ?? homeForRole(user.role)}`);
 }

@@ -45,7 +45,7 @@ export default function LoginPage() {
       <p className="mt-2 text-ink-muted">Login to continue to your AgriConnect account.</p>
 
 <div className="mt-8">
-  <GoogleButton />
+  <GoogleButton next={params.get("next") ?? undefined} />
 </div>
 <div className="my-6 flex items-center gap-3 text-xs text-ink-muted">
   <span className="h-px flex-1 bg-line" /> OR <span className="h-px flex-1 bg-line" />

@@ -1,7 +1,16 @@
-export default function GoogleButton({ label = "Continue with Google" }: { label?: string }) {
+export default function GoogleButton({
+  label = "Continue with Google",
+  next,
+}: {
+  label?: string;
+  next?: string;
+}) {
+  const safe = next && next.startsWith("/") && !next.startsWith("//");
+  const href = safe ? `/api/auth/google?next=${encodeURIComponent(next)}` : "/api/auth/google";
+
   return (
     <a
-      href="/api/auth/google"
+      href={href}
       className="flex w-full items-center justify-center gap-3 rounded-xl border border-line bg-white px-5 py-3 text-sm font-semibold text-ink transition-all hover:bg-surface-muted active:scale-[0.98]"
     >
       <svg className="h-5 w-5" viewBox="0 0 48 48" aria-hidden="true">

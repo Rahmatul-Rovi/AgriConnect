@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { randomBytes } from "crypto";
 
-export async function GET() {
+export async function GET(req: Request) {
   const state = randomBytes(16).toString("hex");
   const origin = process.env.NEXT_PUBLIC_APP_URL!;
+  const next = new URL(req.url).searchParams.get("next");
 
   const params = new URLSearchParams({
     client_id: process.env.GOOGLE_CLIENT_ID!,
@@ -14,13 +15,18 @@ export async function GET() {
     prompt: "select_account",
   });
 
-  const res = NextResponse.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params}`);
-  res.cookies.set("g_state", state, {
+  const cookieOpts = {
     httpOnly: true,
-    sameSite: "lax",
+    sameSite: "lax" as const,
     secure: process.env.NODE_ENV === "production",
     maxAge: 600,
     path: "/",
-  });
+  };
+
+  const res = NextResponse.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params}`);
+  res.cookies.set("g_state", state, cookieOpts);
+  if (next && next.startsWith("/") && !next.startsWith("//")) {
+    res.cookies.set("g_next", next, cookieOpts);
+  }
   return res;
 }
