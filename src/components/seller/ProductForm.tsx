@@ -3,11 +3,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Textarea from "@/components/ui/Textarea";
 import Button from "@/components/ui/Button";
+import { confirmDialog, showLoading, showSuccess, successChoice, showError } from "@/lib/alert";
 import ImageUpload from "./ImageUpload";
 
 export interface ProductFormValues {
@@ -40,11 +40,21 @@ export default function ProductForm({
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    setLoading(true);
+    const form = e.currentTarget;
+    const f = new FormData(form);
+    const name = String(f.get("name") ?? "");
+
+    if (product) {
+      const ok = await confirmDialog({
+        title: "Save changes?",
+        text: `"${name}" will be updated in the marketplace.`,
+        confirmText: "Yes, save",
+      });
+      if (!ok) return;
+    }
 
     const payload = {
-      name: String(f.get("name") ?? ""),
+      name,
       categoryId: Number(f.get("categoryId")),
       description: String(f.get("description") ?? "") || null,
       price: Number(f.get("price")),
@@ -54,19 +64,48 @@ export default function ProductForm({
       isActive,
     };
 
-    const res = await fetch(product ? `/api/seller/products/${product.id}` : "/api/seller/products", {
-      method: product ? "PATCH" : "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
+    setLoading(true);
+    showLoading(product ? "Saving changes..." : "Adding product...");
+
+    let res: Response;
+    try {
+      res = await fetch(product ? `/api/seller/products/${product.id}` : "/api/seller/products", {
+        method: product ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+    } catch {
+      setLoading(false);
+      return showError("Network problem. Please check your internet and try again.");
+    }
     const data = await res.json().catch(() => ({}));
     setLoading(false);
 
-    if (!res.ok) return toast.error(data.error ?? "Could not save product");
+    if (!res.ok) return showError(data.error ?? "Could not save product");
 
-    toast.success(product ? "Product updated" : "Product added");
-    router.push("/seller/products");
-    router.refresh();
+    if (product) {
+      await showSuccess("Changes saved!", `"${name}" has been updated.`);
+      router.push("/seller/products");
+      router.refresh();
+      return;
+    }
+
+    const goToList = await successChoice({
+      title: "Product added!",
+      text: `"${name}" is now live in the marketplace.`,
+      confirmText: "View products",
+      cancelText: "Add another",
+    });
+
+    if (goToList) {
+      router.push("/seller/products");
+      router.refresh();
+    } else {
+      form.reset();
+      setImageUrl(null);
+      setIsActive(true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   }
 
   return (

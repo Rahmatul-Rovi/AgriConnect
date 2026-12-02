@@ -3,21 +3,47 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
-import { toast } from "sonner";
+import { confirmDialog, showLoading, showSuccess, showError } from "@/lib/alert";
 
-export default function DeleteButton({ endpoint, confirmText }: { endpoint: string; confirmText: string }) {
+export default function DeleteButton({
+  endpoint,
+  confirmText,
+  title = "Are you sure?",
+  successText = "Deleted successfully",
+}: {
+  endpoint: string;
+  confirmText: string;
+  title?: string;
+  successText?: string;
+}) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
 
   async function onClick() {
-    if (!window.confirm(confirmText)) return;
+    const ok = await confirmDialog({
+      title,
+      text: confirmText,
+      confirmText: "Yes, delete",
+      danger: true,
+    });
+    if (!ok) return;
+
     setLoading(true);
-    const res = await fetch(endpoint, { method: "DELETE" });
+    showLoading("Deleting...");
+
+    let res: Response;
+    try {
+      res = await fetch(endpoint, { method: "DELETE" });
+    } catch {
+      setLoading(false);
+      return showError("Network problem. Please try again.");
+    }
     const data = await res.json().catch(() => ({}));
     setLoading(false);
 
-    if (!res.ok) return toast.error(data.error ?? "Could not delete");
-    toast.success("Deleted");
+    if (!res.ok) return showError(data.error ?? "Could not delete");
+
+    await showSuccess(successText);
     router.refresh();
   }
 

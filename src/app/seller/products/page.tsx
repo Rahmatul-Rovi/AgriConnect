@@ -110,10 +110,12 @@ export default async function SellerProductsPage() {
                       >
                         <Pencil className="h-4 w-4" />
                       </Link>
-                      <DeleteButton
-                        endpoint={`/api/seller/products/${p.id}`}
-                        confirmText={`Delete "${p.name}"? This cannot be undone.`}
-                      />
+                     <DeleteButton
+  endpoint={`/api/seller/products/${p.id}`}
+  title="Delete product?"
+  successText="Product deleted"
+  confirmText={`"${p.name}" will be permanently removed. This cannot be undone.`}
+/>
                     </div>
                   </td>
                 </tr>

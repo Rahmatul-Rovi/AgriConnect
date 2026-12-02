@@ -1,13 +1,12 @@
 @import "tailwindcss";
 
 @theme {
-  /* ===== Tomar brand colors ===== */
+
   --color-primary: #16a34a;
   --color-primary-dark: #15803d;
   --color-primary-light: #dcfce7;
   --color-accent: #f59e0b;
 
-  /* ===== Oi green er full shade scale (existing component gulor jonno) ===== */
   --color-primary-50: #f0fdf4;
   --color-primary-100: #dcfce7;
   --color-primary-200: #bbf7d0;
@@ -27,7 +26,7 @@
 
   /* ===== Surfaces & text ===== */
   --color-surface: #ffffff;
-  --color-surface-muted: #f7faf8; /* tomar surface color = page background */
+  --color-surface-muted: #f7faf8;
   --color-ink: #10231a;
   --color-ink-muted: #5b6b63;
   --color-line: #e3ebe6;
@@ -69,4 +68,29 @@ body {
 }
 ::-webkit-scrollbar-thumb:hover {
   background-color: #16a34a;
+}
+
+
+/* SweetAlert2 brand style */
+.swal2-popup {
+  font-family: var(--font-sans);
+  border-radius: 1rem;
+  padding: 1.75rem 1.5rem 1.5rem;
+}
+.swal2-title {
+  color: var(--color-ink);
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+.swal2-html-container {
+  color: var(--color-ink-muted);
+  font-size: 0.95rem;
+}
+.swal2-styled {
+  border-radius: 0.75rem !important;
+  font-weight: 600 !important;
+  padding: 0.65rem 1.4rem !important;
+}
+.swal2-timer-progress-bar {
+  background: var(--color-primary-500);
 }
