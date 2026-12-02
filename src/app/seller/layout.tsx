@@ -1,17 +1,13 @@
 import { Clock, Ban } from "lucide-react";
 import { getCurrentSeller } from "@/lib/seller";
 import SellerSidebar from "@/components/seller/SellerSidebar";
+import { redirect } from "next/navigation";
+
 
 export default async function SellerLayout({ children }: { children: React.ReactNode }) {
   const seller = await getCurrentSeller();
 
-  if (!seller) {
-    return (
-      <div className="flex min-h-screen items-center justify-center p-6 text-center">
-        <p className="text-ink-muted">Seller profile not found. Please contact support.</p>
-      </div>
-    );
-  }
+   if (!seller) redirect("/become-seller");
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[264px_1fr]">

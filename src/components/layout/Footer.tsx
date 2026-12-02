@@ -8,7 +8,7 @@ const marketplaceLinks = [
 ];
 
 const sellerLinks = [
-  { label: "Become a seller", href: "/register" },
+  { label: "Become a seller", href: "/become-seller" },
   { label: "Seller login", href: "/login" },
 ];
 

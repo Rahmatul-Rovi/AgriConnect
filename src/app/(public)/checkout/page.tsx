@@ -10,7 +10,7 @@ export default async function CheckoutPage() {
   const session = await getSession();
   if (!session) redirect("/login?next=/checkout");
 
-  if (session.role !== "customer") {
+  if (session.role === "admin") {
     return (
       <main className="mx-auto max-w-2xl px-4 py-20 text-center">
         <h1 className="text-2xl font-bold text-ink">Customer account required</h1>
