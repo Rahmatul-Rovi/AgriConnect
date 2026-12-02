@@ -14,7 +14,7 @@ export default async function AdminOverviewPage() {
   const [[c], [m], pending, recent, monthly, top] = await Promise.all([
     sql`SELECT
           (SELECT COUNT(*) FROM sellers WHERE status = 'approved')::int AS sellers,
-          (SELECT COUNT(*) FROM sellers WHERE status = 'pending')::int AS pending_sellers,
+         (SELECT COUNT(*) FROM seller_applications WHERE status = 'pending')::int AS pending_sellers,
           (SELECT COUNT(*) FROM users WHERE role = 'customer')::int AS customers,
           (SELECT COUNT(*) FROM products WHERE is_active)::int AS products,
           (SELECT COUNT(*) FROM orders)::int AS orders`,
@@ -22,9 +22,9 @@ export default async function AdminOverviewPage() {
                COALESCE(SUM(commission_amount), 0)::float AS commission,
                COALESCE(SUM(commission_amount) FILTER (WHERE payout_status = 'pending'), 0)::float AS due
         FROM transactions`,
-    sql`SELECT s.id, s.store_name, s.address, s.created_at, u.name, u.email
-        FROM sellers s JOIN users u ON u.id = s.user_id
-        WHERE s.status = 'pending' ORDER BY s.created_at LIMIT 5`,
+    sql`SELECT a.id, a.store_name, a.address, a.created_at, u.name, u.email
+    FROM seller_applications a JOIN users u ON u.id = a.user_id
+    WHERE a.status = 'pending' ORDER BY a.created_at LIMIT 5`,
     sql`SELECT o.id, o.total, o.created_at, u.name AS customer, ARRAY_AGG(oi.status) AS statuses
         FROM orders o
         JOIN users u ON u.id = o.customer_id

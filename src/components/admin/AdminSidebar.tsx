@@ -4,13 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
 import {
-  LayoutDashboard, Store, Users, Package, ClipboardList, Tags, Percent, Landmark, ShieldCheck, ExternalLink,
+  LayoutDashboard, Store, Users, Package, ClipboardList, Tags, Percent, Landmark, ShieldCheck, ExternalLink, FileCheck2,
 } from "lucide-react";
 import LogoutButton from "@/components/shared/LogoutButton";
 
 const nav = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
-  { href: "/admin/sellers", label: "Sellers", icon: Store, badge: true },
+  { href: "/admin/applications", label: "Applications", icon: FileCheck2, badge: true },
+  { href: "/admin/sellers", label: "Sellers", icon: Store },
   { href: "/admin/customers", label: "Customers", icon: Users },
   { href: "/admin/products", label: "Products", icon: Package },
   { href: "/admin/orders", label: "Orders", icon: ClipboardList },
