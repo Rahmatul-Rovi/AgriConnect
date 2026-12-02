@@ -1,25 +1,50 @@
 import Link from "next/link";
-import { Sprout, Search, LayoutDashboard, Store, PackageOpen } from "lucide-react";
+import { Sprout, Search, LayoutDashboard, Store, Clock } from "lucide-react";
 import { getSession } from "../../lib/auth";
+import { sql } from "../../lib/db";
 import CartLink from "../shared/CartLink";
 import LogoutButton from "../shared/LogoutButton";
-
-const links = [
-  { href: "/", label: "Home" },
-  { href: "/products", label: "Products" },
-];
+import NotificationBell from "../notifications/NotificationBell";
 
 export default async function Navbar() {
   const session = await getSession();
+
+  let applicationStatus: string | null = null;
+  if (session?.role === "customer") {
+    const rows = await sql`
+      SELECT status FROM seller_applications
+      WHERE user_id = ${session.userId} ORDER BY created_at DESC LIMIT 1`;
+    applicationStatus = rows[0]?.status ?? null;
+  }
+
+  const links = [
+    { href: "/", label: "Home" },
+    { href: "/products", label: "Products" },
+    ...(session && session.role !== "admin" ? [{ href: "/orders", label: "My Orders" }] : []),
+  ];
 
   const dashboard =
     session?.role === "admin"
       ? { href: "/admin", label: "Admin Panel", icon: LayoutDashboard }
       : session?.role === "seller"
       ? { href: "/seller", label: "My Store", icon: Store }
-      : session
-      ? { href: "/orders", label: "My Orders", icon: PackageOpen }
       : null;
+
+  const canApply = !session || session.role === "customer";
+  const pending = applicationStatus === "pending";
+  const sellerCta = canApply
+    ? pending
+      ? {
+          label: "Application pending",
+          icon: Clock,
+          style: "bg-amber-50 text-amber-800 ring-1 ring-amber-200 hover:bg-amber-100",
+        }
+      : {
+          label: "Become a Seller",
+          icon: Store,
+          style: "bg-accent-400/15 text-accent-600 ring-1 ring-accent-400/40 hover:bg-accent-400/25",
+        }
+    : null;
 
   const firstName = session?.name?.split(" ")[0];
 
@@ -45,7 +70,7 @@ export default async function Navbar() {
           ))}
         </nav>
 
-        <form action="/products" className="relative mx-auto hidden max-w-md flex-1 lg:block">
+        <form action="/products" className="relative mx-auto hidden max-w-sm flex-1 xl:block">
           <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
           <input
             name="q"
@@ -54,13 +79,24 @@ export default async function Navbar() {
           />
         </form>
 
-        <div className="ml-auto flex items-center gap-2 lg:ml-0">
+        <div className="ml-auto flex items-center gap-2 xl:ml-0">
+          {sellerCta && (
+            <Link
+              href="/become-seller"
+              className={`hidden items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors md:flex ${sellerCta.style}`}
+            >
+              <sellerCta.icon className="h-4 w-4" />
+              {sellerCta.label}
+            </Link>
+          )}
+
+          {session && <NotificationBell />}
           <CartLink />
 
           {session ? (
             <>
               {firstName && (
-                <span className="hidden text-sm text-ink-muted xl:block">
+                <span className="hidden text-sm text-ink-muted 2xl:block">
                   Hi, <span className="font-semibold text-ink">{firstName}</span>
                 </span>
               )}
@@ -94,16 +130,25 @@ export default async function Navbar() {
       </div>
 
       {/* Mobile nav row */}
-      <nav className="flex items-center gap-1 border-t border-line px-3 py-1.5 md:hidden">
+      <nav className="flex items-center gap-1 overflow-x-auto border-t border-line px-3 py-1.5 md:hidden">
         {links.map((l) => (
           <Link
             key={l.href}
             href={l.href}
-            className="rounded-lg px-3 py-1.5 text-sm font-medium text-ink-muted hover:bg-primary-50 hover:text-primary-800"
+            className="shrink-0 rounded-lg px-3 py-1.5 text-sm font-medium text-ink-muted hover:bg-primary-50 hover:text-primary-800"
           >
             {l.label}
           </Link>
         ))}
+        {sellerCta && (
+          <Link
+            href="/become-seller"
+            className={`ml-auto flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold ${sellerCta.style}`}
+          >
+            <sellerCta.icon className="h-4 w-4" />
+            {sellerCta.label}
+          </Link>
+        )}
       </nav>
     </header>
   );
