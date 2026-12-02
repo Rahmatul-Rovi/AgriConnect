@@ -80,3 +80,26 @@ export function showError(text: string, title = "Something went wrong") {
     confirmButtonColor: GREEN,
   });
 }
+
+export async function promptReason(opts: {
+  title: string;
+  text?: string;
+  placeholder?: string;
+  confirmText?: string;
+}): Promise<string | null> {
+  const res = await Swal.fire({
+    icon: "warning",
+    title: opts.title,
+    text: opts.text,
+    input: "textarea",
+    inputPlaceholder: opts.placeholder,
+    inputAttributes: { maxlength: "300" },
+    showCancelButton: true,
+    confirmButtonText: opts.confirmText ?? "Confirm",
+    cancelButtonText: "Cancel",
+    confirmButtonColor: RED,
+    cancelButtonColor: GRAY,
+    reverseButtons: true,
+  });
+  return res.isConfirmed ? String(res.value ?? "") : null;
+}

@@ -35,7 +35,6 @@ export async function POST(req: Request) {
         [session.userId, d.storeName, d.businessType, d.phone, d.address, d.description ?? null]
       );
 
-      // Sob admin er kache notification
       await db.query(
         `INSERT INTO notifications (user_id, type, title, message, link)
          SELECT id, 'seller_application', 'New seller application', $1, '/admin/applications'
