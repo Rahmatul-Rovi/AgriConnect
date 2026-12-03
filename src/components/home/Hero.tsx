@@ -1,5 +1,13 @@
 import Link from "next/link";
-import { Search, ArrowRight, Leaf } from "lucide-react";
+import {
+  Search,
+  ArrowRight,
+  Leaf,
+  Wheat,
+  Carrot,
+  Apple,
+  Fish,
+} from "lucide-react";
 
 interface Props {
   sellers: number;
@@ -8,10 +16,10 @@ interface Props {
 }
 
 const quickCategories = [
-  { emoji: "🌾", label: "Rice & Grains" },
-  { emoji: "🥬", label: "Vegetables" },
-  { emoji: "🍎", label: "Fruits" },
-  { emoji: "🐟", label: "Fish & Meat" },
+  { icon: Wheat, label: "Rice & Grains" },
+  { icon: Carrot, label: "Vegetables" },
+  { icon: Apple, label: "Fruits" },
+  { icon: Fish, label: "Fish & Meat" },
 ];
 
 export default function Hero({ sellers, products, categories }: Props) {
@@ -30,7 +38,7 @@ export default function Hero({ sellers, products, categories }: Props) {
         className="absolute inset-0 h-full w-full object-cover object-right"
       />
 
-      {/* 2. Left Side Progressive Blur Layer (Left side blurred, Right side sharp) */}
+      {/* 2. Left Side Progressive Blur Layer */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 backdrop-blur-md"
@@ -42,7 +50,7 @@ export default function Hero({ sellers, products, categories }: Props) {
         }}
       />
 
-      {/* 3. Left-to-Right Soft Light Overlay so dark text is super readable on the left & image shines on the right */}
+      {/* 3. Left-to-Right Soft Light Overlay */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/95 via-emerald-50/85 to-transparent lg:via-white/75"
@@ -92,17 +100,17 @@ export default function Hero({ sellers, products, categories }: Props) {
             </button>
           </form>
 
-          {/* Quick Category Pills */}
+          {/* Quick Category Pills with Clean Vector Icons */}
           <div className="mt-5 flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold text-slate-700">Popular:</span>
-            {quickCategories.map((cat) => (
+            {quickCategories.map(({ icon: Icon, label }) => (
               <Link
-                key={cat.label}
-                href={`/products?category=${encodeURIComponent(cat.label)}`}
-                className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-white/90 px-3 py-1 text-xs font-medium text-slate-800 shadow-sm backdrop-blur-sm transition-colors hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-700"
+                key={label}
+                href={`/products?category=${encodeURIComponent(label)}`}
+                className="group inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-white/90 px-3.5 py-1.5 text-xs font-medium text-slate-800 shadow-sm backdrop-blur-sm transition-all hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-700"
               >
-                <span>{cat.emoji}</span>
-                {cat.label}
+                <Icon className="h-3.5 w-3.5 text-emerald-600 transition-transform duration-200 group-hover:scale-110" />
+                <span>{label}</span>
               </Link>
             ))}
           </div>
