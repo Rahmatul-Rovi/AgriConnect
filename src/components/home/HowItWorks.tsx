@@ -28,37 +28,39 @@ export default function HowItWorks() {
         {/* Desktop Connecting Line between steps */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-[16%] right-[16%] top-12 hidden border-t-2 border-dashed border-primary-200 md:block"
+          className="pointer-events-none absolute left-[16%] right-[16%] top-12 hidden border-t-2 border-dashed border-emerald-300 md:block"
         />
 
         {steps.map(({ icon: Icon, title, desc }, i) => (
           <div
             key={title}
-            className="group relative rounded-3xl border border-primary-100/80 bg-white p-8 shadow-lg shadow-primary-950/[0.03] transition-all duration-300 hover:-translate-y-1.5 hover:border-primary-300 hover:shadow-xl hover:shadow-primary-900/10"
+            className="group relative overflow-hidden rounded-3xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/90 via-green-50/70 to-emerald-100/50 p-8 shadow-lg shadow-emerald-950/[0.05] transition-all duration-300 hover:-translate-y-1.5 hover:border-emerald-400 hover:from-emerald-100/90 hover:to-green-100/80 hover:shadow-xl hover:shadow-emerald-900/15"
           >
             {/* Subtle Watermark Step Number */}
-            <span className="pointer-events-none absolute right-6 top-5 select-none text-6xl font-extrabold text-primary-50 transition-colors duration-300 group-hover:text-primary-100/80">
+            <span className="pointer-events-none absolute right-6 top-5 select-none text-6xl font-extrabold text-emerald-200/60 transition-colors duration-300 group-hover:text-emerald-300/80">
               0{i + 1}
             </span>
 
             {/* Icon Container */}
-            <div className="relative z-10 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-50 text-primary-600 ring-4 ring-white transition-all duration-300 group-hover:bg-primary-600 group-hover:text-white group-hover:shadow-md group-hover:shadow-primary-600/25">
+            <div className="relative z-10 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-md shadow-emerald-600/20 ring-4 ring-white/80 transition-all duration-300 group-hover:scale-105 group-hover:bg-emerald-700">
               <Icon className="h-6 w-6" />
             </div>
 
             {/* Step Pill */}
-            <div className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary-600">
+            <div className="mt-6 inline-flex items-center gap-1.5 rounded-full bg-emerald-100/80 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-800">
               <span>Step 0{i + 1}</span>
               {i < steps.length - 1 && (
-                <ArrowRight className="h-3.5 w-3.5 opacity-60 md:hidden" />
+                <ArrowRight className="h-3.5 w-3.5 opacity-70 md:hidden" />
               )}
             </div>
 
             {/* Title & Description */}
-            <h3 className="mt-1.5 text-xl font-bold text-ink transition-colors group-hover:text-primary-700">
+            <h3 className="mt-3 text-xl font-bold text-emerald-950 transition-colors group-hover:text-emerald-800">
               {title}
             </h3>
-            <p className="mt-2.5 text-sm leading-relaxed text-ink-muted">{desc}</p>
+            <p className="mt-2.5 text-sm leading-relaxed text-emerald-900/75">
+              {desc}
+            </p>
           </div>
         ))}
       </div>
