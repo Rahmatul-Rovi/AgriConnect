@@ -83,3 +83,26 @@ export async function getRelatedProducts(categoryId: number | null, excludeId: n
     LIMIT ${limit}`;
   return rows as ProductRow[];
 }
+
+export interface FeaturedSeller {
+  id: number;
+  store_name: string;
+  address: string | null;
+  logo_url: string | null;
+  description: string | null;
+  products: number;
+}
+
+export async function getFeaturedSellers(limit = 6) {
+  const rows = await sql`
+    SELECT s.id, s.store_name, s.address, s.logo_url, s.description,
+           COUNT(p.id) FILTER (WHERE p.is_active)::int AS products
+    FROM sellers s
+    LEFT JOIN products p ON p.seller_id = s.id
+    WHERE s.status = 'approved'
+    GROUP BY s.id
+    HAVING COUNT(p.id) FILTER (WHERE p.is_active) > 0
+    ORDER BY products DESC, s.created_at DESC
+    LIMIT ${limit}`;
+  return rows as FeaturedSeller[];
+}
