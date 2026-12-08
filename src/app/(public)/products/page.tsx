@@ -9,12 +9,16 @@ export const dynamic = "force-dynamic";
 export default async function ProductsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; category?: string; sort?: string }>;
+  searchParams: Promise<{ q?: string; category?: string; sort?: string; seller?: string }>;
 }) {
   const sp = await searchParams;
   const q = sp.q?.trim() || null;
   const category = sp.category || null;
   const sort = sp.sort || "newest";
+  const sellerId = Number.isInteger(Number(sp.seller)) && Number(sp.seller) > 0 ? Number(sp.seller) : null;
+  const sellerInfo = sellerId
+    ? (await sql`SELECT store_name FROM sellers WHERE id = ${sellerId} AND status = 'approved'`)[0]
+    : null;
 
   const categories = await sql`SELECT name, slug FROM categories ORDER BY name`;
 
@@ -27,6 +31,7 @@ export default async function ProductsPage({
     WHERE p.is_active
       AND (${q}::text IS NULL OR p.name ILIKE '%' || ${q}::text || '%')
       AND (${category}::text IS NULL OR c.slug = ${category}::text)
+      AND (${sellerId}::int IS NULL OR s.id = ${sellerId}::int)
     ORDER BY
       CASE WHEN ${sort}::text = 'price_asc'  THEN p.price END ASC,
       CASE WHEN ${sort}::text = 'price_desc' THEN p.price END DESC,
@@ -45,6 +50,17 @@ export default async function ProductsPage({
       <h1 className="text-3xl font-bold text-ink">All products</h1>
       <p className="mt-1 text-ink-muted">{products.length} products found</p>
 
+      {sellerInfo && (
+        <div className="mt-5 flex items-center justify-between rounded-2xl border border-primary-200 bg-primary-50 px-5 py-3">
+          <p className="text-sm text-primary-900">
+            Showing products from <span className="font-bold">{sellerInfo.store_name}</span>
+          </p>
+          <Link href="/products" className="text-sm font-semibold text-primary-700 hover:underline">
+            Clear
+          </Link>
+        </div>
+      )}
+
       <form className="mt-6 flex flex-col gap-3 rounded-2xl border border-line bg-white p-3 sm:flex-row">
         <div className="relative flex-1">
           <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
@@ -56,6 +72,7 @@ export default async function ProductsPage({
           />
         </div>
         {category && <input type="hidden" name="category" value={category} />}
+        {sellerId && <input type="hidden" name="seller" value={sellerId} />}
         <select
           name="sort"
           defaultValue={sort}
