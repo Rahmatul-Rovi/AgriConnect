@@ -1,8 +1,8 @@
 import Link from "next/link";
 import {
-  Search,
   ArrowRight,
-  Leaf,
+  Store,
+  ShoppingBag,
   Wheat,
   Carrot,
   Apple,
@@ -24,85 +24,88 @@ const quickCategories = [
 
 export default function Hero({ sellers, products, categories }: Props) {
   const stats = [
-    { value: `${sellers}+`, label: "Verified Sellers" },
-    { value: `${products}+`, label: "Fresh Products" },
-    { value: `${categories}`, label: "Categories" },
+    { value: `${sellers}+`, label: "Active Seller Shops" },
+    { value: `${products}+`, label: "Listed Products" },
+    { value: `${categories}+`, label: "Categories" },
   ];
 
   return (
-    <section className="relative overflow-hidden bg-emerald-950">
-      {/* 1. Full Background Supermarket Fresh Produce Image */}
+    <section className="relative overflow-hidden bg-slate-900">
+      {/* 1. Background Image (Sharp & Clear on the Right Side) */}
       <img
-        src="https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&w=1920&q=85"
-        alt="Fresh vegetables aisle inside a modern supermarket"
+        src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1920&q=85"
+        alt="Vibrant multi-vendor marketplace with fresh produce and local shops"
         className="absolute inset-0 h-full w-full object-cover object-right"
       />
 
-      {/* 2. Left Side Progressive Blur Layer */}
+      {/* 2. Left-Side Progressive Blur Layer (Blurs left behind text, clear on right) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 backdrop-blur-md"
+        className="pointer-events-none absolute inset-0 backdrop-blur-lg"
         style={{
           WebkitMaskImage:
-            "linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0.95) 45%, rgba(0,0,0,0) 75%)",
+            "linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0.98) 42%, rgba(0,0,0,0) 72%)",
           maskImage:
-            "linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0.95) 45%, rgba(0,0,0,0) 75%)",
+            "linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0.98) 42%, rgba(0,0,0,0) 72%)",
         }}
       />
 
-      {/* 3. Left-to-Right Soft Light Overlay */}
+      {/* 3. Left-to-Right Soft Gradient Overlay for Crisp Text Readability */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/95 via-emerald-50/85 to-transparent lg:via-white/75"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/95 via-white/85 to-transparent lg:via-white/70"
       />
 
-      {/* Main Content Container */}
-      <div className="relative mx-auto max-w-7xl px-4 pb-20 pt-12 sm:px-6 lg:pb-28 lg:pt-20">
+      {/* Main Content Container (Left Aligned) */}
+      <div className="relative mx-auto max-w-7xl px-4 pb-20 pt-14 sm:px-6 lg:pb-28 lg:pt-24">
         <div className="max-w-2xl">
-          {/* Top Pill Badge */}
+          {/* Top Multi-Seller Pill Badge */}
           <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/95 px-3.5 py-1.5 text-xs font-semibold text-emerald-800 shadow-sm backdrop-blur-sm sm:text-sm">
             <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-              <Leaf className="h-3.5 w-3.5" />
+              <Store className="h-3.5 w-3.5" />
             </span>
-            100% Direct From Farmers &amp; Verified Suppliers
+            Trusted Multi-Seller Marketplace Across Bangladesh
           </div>
 
           {/* Main Heading */}
           <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-[3.4rem] lg:leading-[1.12]">
-            Fresh Harvest From Farm,{" "}
-            <span className="text-emerald-600">Delivered Straight</span> to Your Door.
+            Shop From Hundreds of{" "}
+            <span className="text-emerald-600">Trusted Local Stores</span> in
+            One Place.
           </h1>
 
+          {/* Subtitle */}
           <p className="mt-4 max-w-xl text-base font-medium leading-relaxed text-slate-700 sm:text-lg">
-            Discover authentic agricultural products from trusted local farmers and sellers across Bangladesh—at fair, transparent wholesale &amp; retail prices.
+            Explore authentic products directly from verified sellers and
+            independent shops—compare prices, pick your favorite store, and
+            order with confidence.
           </p>
 
-          {/* Elevated Search Box */}
-          <form
-            action="/products"
-            className="mt-8 rounded-2xl border border-emerald-200/80 bg-white/95 p-2 shadow-xl shadow-emerald-950/10 backdrop-blur-md sm:flex sm:items-center sm:gap-2"
-          >
-            <div className="relative flex-1">
-              <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
-              <input
-                name="q"
-                type="text"
-                placeholder="Search fresh rice, organic vegetables, river fish..."
-                className="w-full rounded-xl bg-transparent py-3.5 pl-12 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none sm:text-base"
-              />
-            </div>
-            <button
-              type="submit"
-              className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-7 py-3.5 text-sm font-semibold text-white shadow-md shadow-emerald-600/25 transition-all hover:bg-emerald-700 sm:mt-0 sm:w-auto sm:text-base"
+          {/* Action Buttons (Replaced Search Bar) */}
+          <div className="mt-8 flex flex-wrap items-center gap-4">
+            <Link
+              href="/products"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-emerald-600/25 transition-all hover:bg-emerald-700 hover:shadow-emerald-600/35 sm:text-base"
             >
-              Search Products
+              <ShoppingBag className="h-4 w-4" />
+              Explore All Products
               <ArrowRight className="h-4 w-4" />
-            </button>
-          </form>
+            </Link>
 
-          {/* Quick Category Pills with Clean Vector Icons */}
-          <div className="mt-5 flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold text-slate-700">Popular:</span>
+            <Link
+              href="/shops"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white/90 px-6 py-3.5 text-sm font-semibold text-slate-800 shadow-sm backdrop-blur-sm transition-all hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-700 sm:text-base"
+            >
+              <Store className="h-4 w-4 text-emerald-600" />
+              Browse Seller Shops
+            </Link>
+          </div>
+
+          {/* Quick Category Pills */}
+          <div className="mt-7 flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold text-slate-700">
+              Popular Categories:
+            </span>
             {quickCategories.map(({ icon: Icon, label }) => (
               <Link
                 key={label}
@@ -115,7 +118,7 @@ export default function Hero({ sellers, products, categories }: Props) {
             ))}
           </div>
 
-          {/* Clean Divider Stats */}
+          {/* Marketplace Stats */}
           <div className="mt-10 grid grid-cols-3 gap-6 border-t border-slate-900/10 pt-7 sm:max-w-lg">
             {stats.map((s) => (
               <div key={s.label}>
