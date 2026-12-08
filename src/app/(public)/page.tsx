@@ -1,20 +1,26 @@
+import {
+  getCategoriesWithCount,
+  getLatestProducts,
+  getMarketStats,
+  getFeaturedSellers,
+} from "@/lib/queries";
+import Hero from "@/components/home/Hero";
+import TrustStrip from "@/components/home/TrustStrip";
 import CategoryGrid from "@/components/home/CategoryGrid";
 import FreshArrivals from "@/components/home/FreshArrivals";
-import Hero from "@/components/home/Hero";
+import FeaturedSellers from "@/components/home/FeaturedSellers";
 import HowItWorks from "@/components/home/HowItWorks";
+import FAQ from "@/components/home/FAQ";
 import SellerCTA from "@/components/home/SellerCTA";
-import TrustStrip from "@/components/home/TrustStrip";
-import { getCategoriesWithCount, getLatestProducts, getMarketStats } from "@/lib/queries";
-
-
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [categories, products, stats] = await Promise.all([
+  const [categories, products, stats, sellers] = await Promise.all([
     getCategoriesWithCount(),
     getLatestProducts(8),
     getMarketStats(),
+    getFeaturedSellers(6),
   ]);
 
   return (
@@ -23,7 +29,9 @@ export default async function HomePage() {
       <TrustStrip />
       <CategoryGrid categories={categories} />
       <FreshArrivals products={products} />
+      <FeaturedSellers sellers={sellers} />
       <HowItWorks />
+      <FAQ />
       <SellerCTA />
     </main>
   );
