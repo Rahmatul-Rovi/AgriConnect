@@ -17,7 +17,7 @@ export default async function SellerOverviewPage() {
     sql`SELECT
           (SELECT COUNT(*) FROM products WHERE seller_id = ${seller.id})::int AS products,
           (SELECT COUNT(*) FROM products WHERE seller_id = ${seller.id} AND is_active AND stock <= 10)::int AS low_stock,
-          (SELECT COUNT(*) FROM order_items WHERE seller_id = ${seller.id} AND status = 'pending')::int AS new_orders`,
+          (SELECT COUNT(DISTINCT order_id) FROM order_items WHERE seller_id = ${seller.id} AND status = 'pending')::int AS new_orders`,
     sql`SELECT COALESCE(SUM(gross_amount) FILTER (WHERE created_at >= date_trunc('month', now())), 0)::float AS month_sales
         FROM transactions WHERE seller_id = ${seller.id}`,
     sql`SELECT id, order_id, product_name, quantity, subtotal, status, created_at

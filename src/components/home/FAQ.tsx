@@ -16,6 +16,10 @@ const faqs = [
     a: "Currently we support cash on delivery. You pay in cash when you receive your products, so there is no need to share any card or bank details.",
   },
   {
+    q: "What are the delivery charges?",
+    a: "Delivery costs ৳70 inside Dhaka and ৳120 outside Dhaka. The charge applies per seller, because each seller delivers their own products. You see the exact amount at checkout before you place the order.",
+  },
+  {
     q: "Can I cancel an order?",
     a: "A seller can cancel an item before it is shipped, and the stock goes back to the shop. If you want to change or cancel something, contact the seller or our support as early as possible.",
   },
