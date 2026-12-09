@@ -4,11 +4,18 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Banknote, Store, ArrowRight } from "lucide-react";
+import clsx from "clsx";
+import { Banknote, Store, ArrowRight, Truck, Building2, MapPinned } from "lucide-react";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import { useCart, type CartItem } from "@/components/shared/CartProvider";
 import { taka } from "@/lib/format";
+import { DELIVERY_FEES, calcDelivery, type DeliveryArea } from "@/lib/delivery";
+
+const AREAS = [
+  { value: "dhaka" as DeliveryArea, title: "Inside Dhaka", icon: Building2 },
+  { value: "outside" as DeliveryArea, title: "Outside Dhaka", icon: MapPinned },
+];
 
 export default function CheckoutForm({
   defaultName,
@@ -21,6 +28,7 @@ export default function CheckoutForm({
   const { items, ready, total, clear } = useCart();
   const [loading, setLoading] = useState(false);
   const [placed, setPlaced] = useState(false);
+  const [area, setArea] = useState<DeliveryArea | null>(null);
 
   const groups = useMemo(() => {
     const map = new Map<string, CartItem[]>();
@@ -28,8 +36,13 @@ export default function CheckoutForm({
     return [...map.entries()];
   }, [items]);
 
+  const delivery = area ? calcDelivery(area, groups.length) : null;
+  const grandTotal = total + (delivery?.total ?? 0);
+
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!area) return toast.error("Please select your delivery area");
+
     setLoading(true);
     const f = new FormData(e.currentTarget);
 
@@ -38,6 +51,7 @@ export default function CheckoutForm({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
+        deliveryArea: area,
         shippingName: f.get("name"),
         shippingPhone: f.get("phone"),
         shippingAddress: f.get("address"),
@@ -83,7 +97,7 @@ export default function CheckoutForm({
   return (
     <form onSubmit={onSubmit} className="mt-8 grid gap-8 lg:grid-cols-[1fr_380px]">
       <div className="space-y-6">
-        {/* Delivery */}
+        {/* Delivery info */}
         <section className="rounded-2xl border border-line bg-white p-6">
           <h2 className="text-lg font-bold text-ink">Delivery information</h2>
           <div className="mt-5 space-y-4">
@@ -104,6 +118,49 @@ export default function CheckoutForm({
                 className="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/60 focus:border-primary-500 focus:outline-none focus:ring-4 focus:ring-primary-100"
               />
             </div>
+          </div>
+        </section>
+
+        {/* Delivery area */}
+        <section className="rounded-2xl border border-line bg-white p-6">
+          <h2 className="text-lg font-bold text-ink">Delivery area</h2>
+          <p className="mt-1 text-sm text-ink-muted">
+            Delivery charge is applied for each seller, because every seller ships their own products.
+          </p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {AREAS.map(({ value, title, icon: Icon }) => {
+              const selected = area === value;
+              return (
+                <label
+                  key={value}
+                  className={clsx(
+                    "flex cursor-pointer items-center gap-3 rounded-xl border-2 p-4 transition-all",
+                    selected ? "border-primary-600 bg-primary-50" : "border-line bg-white hover:border-primary-300"
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="deliveryArea"
+                    value={value}
+                    checked={selected}
+                    onChange={() => setArea(value)}
+                    className="sr-only"
+                  />
+                  <span
+                    className={clsx(
+                      "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl",
+                      selected ? "bg-primary-600 text-white" : "bg-surface-muted text-ink-muted"
+                    )}
+                  >
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <span className="flex-1">
+                    <span className="block font-semibold text-ink">{title}</span>
+                    <span className="text-sm text-ink-muted">{taka(DELIVERY_FEES[value])} per seller</span>
+                  </span>
+                </label>
+              );
+            })}
           </div>
         </section>
 
@@ -142,23 +199,32 @@ export default function CheckoutForm({
                   </li>
                 ))}
               </ul>
+              <p className="mt-2 flex justify-between text-xs text-ink-muted">
+                <span className="flex items-center gap-1">
+                  <Truck className="h-3.5 w-3.5" /> Delivery
+                </span>
+                <span>{delivery ? taka(delivery.fee) : "Select area"}</span>
+              </p>
             </div>
           ))}
         </div>
 
-        {groups.length > 1 && (
-          <p className="mt-5 rounded-lg bg-accent-400/15 p-3 text-xs text-ink-muted">
-            Your order has items from {groups.length} sellers. Each seller will prepare and ship their part separately.
-          </p>
-        )}
+        <dl className="mt-5 space-y-2.5 border-t border-line pt-5 text-sm">
+          <div className="flex justify-between">
+            <dt className="text-ink-muted">Items subtotal</dt>
+            <dd className="font-medium text-ink">{taka(total)}</dd>
+          </div>
+          <div className="flex justify-between">
+            <dt className="text-ink-muted">
+              Delivery{delivery && groups.length > 1 ? ` (${groups.length} sellers)` : ""}
+            </dt>
+            <dd className="font-medium text-ink">{delivery ? taka(delivery.total) : "—"}</dd>
+          </div>
+        </dl>
 
-        <div className="mt-5 flex justify-between border-t border-line pt-5 text-sm">
-          <span className="text-ink-muted">Delivery</span>
-          <span className="font-medium text-primary-700">Free</span>
-        </div>
-        <div className="mt-3 flex items-center justify-between">
+        <div className="mt-4 flex items-center justify-between border-t border-line pt-4">
           <span className="font-semibold text-ink">Total</span>
-          <span className="text-2xl font-bold text-primary-700">{taka(total)}</span>
+          <span className="text-2xl font-bold text-primary-700">{taka(grandTotal)}</span>
         </div>
 
         <Button type="submit" size="lg" loading={loading} className="mt-6 w-full">
