@@ -3,6 +3,7 @@ import { z } from "zod";
 import { withTransaction } from "@/lib/db";
 import { sellerGuard } from "@/lib/seller";
 import { round2 } from "@/lib/commission";
+import { deriveOrderStatus } from "@/lib/format";
 
 class HttpError extends Error {
   status: number;
@@ -26,8 +27,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const seller = g.seller;
 
   const { id } = await params;
-  const itemId = Number(id);
-  if (!Number.isInteger(itemId) || itemId <= 0) {
+  const orderId = Number(id);
+  if (!Number.isInteger(orderId) || orderId <= 0) {
     return NextResponse.json({ error: "Order not found" }, { status: 404 });
   }
 
@@ -37,39 +38,43 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
   try {
     await withTransaction(async (db) => {
-      // seller_id check + row lock
-      const {
-        rows: [item],
-      } = await db.query(
+      const { rows: items } = await db.query(
         `SELECT id, product_id, quantity, status, subtotal, commission_amount
-         FROM order_items WHERE id = $1 AND seller_id = $2 FOR UPDATE`,
-        [itemId, seller.id]
+         FROM order_items WHERE order_id = $1 AND seller_id = $2
+         ORDER BY id FOR UPDATE`,
+        [orderId, seller.id]
       );
-      if (!item) throw new HttpError("Order not found", 404);
+      if (items.length === 0) throw new HttpError("Order not found", 404);
 
-      if (!(FLOW[item.status] ?? []).includes(newStatus)) {
-        throw new HttpError(`Cannot change status from ${item.status} to ${newStatus}`, 409);
+      const active = items.filter((i) => i.status !== "cancelled");
+      if (active.length === 0) throw new HttpError("This order is already cancelled", 409);
+
+      const current = deriveOrderStatus(active.map((i) => i.status));
+      if (!(FLOW[current] ?? []).includes(newStatus)) {
+        throw new HttpError(`Cannot change status from ${current} to ${newStatus}`, 409);
       }
 
-      await db.query(`UPDATE order_items SET status = $1 WHERE id = $2`, [newStatus, itemId]);
+      for (const item of active) {
+        await db.query(`UPDATE order_items SET status = $1 WHERE id = $2`, [newStatus, item.id]);
 
-      if (newStatus === "cancelled" && item.product_id) {
-        await db.query(`UPDATE products SET stock = stock + $1 WHERE id = $2 AND seller_id = $3`, [
-          item.quantity,
-          item.product_id,
-          seller.id,
-        ]);
-      }
+        if (newStatus === "cancelled" && item.product_id) {
+          await db.query(`UPDATE products SET stock = stock + $1 WHERE id = $2 AND seller_id = $3`, [
+            item.quantity,
+            item.product_id,
+            seller.id,
+          ]);
+        }
 
-      if (newStatus === "delivered") {
-        const gross = Number(item.subtotal);
-        const commission = Number(item.commission_amount);
-        await db.query(
-          `INSERT INTO transactions (order_item_id, seller_id, gross_amount, commission_amount, net_amount)
-           VALUES ($1, $2, $3, $4, $5)
-           ON CONFLICT (order_item_id) DO NOTHING`,
-          [itemId, seller.id, gross, commission, round2(gross - commission)]
-        );
+        if (newStatus === "delivered") {
+          const gross = Number(item.subtotal);
+          const commission = Number(item.commission_amount);
+          await db.query(
+            `INSERT INTO transactions (order_item_id, seller_id, gross_amount, commission_amount, net_amount)
+             VALUES ($1, $2, $3, $4, $5)
+             ON CONFLICT (order_item_id) DO NOTHING`,
+            [item.id, seller.id, gross, commission, round2(gross - commission)]
+          );
+        }
       }
     });
 

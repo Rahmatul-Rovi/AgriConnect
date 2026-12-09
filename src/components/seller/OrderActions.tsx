@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import Button from "@/components/ui/Button";
+import { confirmDialog } from "@/lib/alert";
 
 const flow: Record<string, { next: string; label: string }> = {
   pending: { next: "confirmed", label: "Confirm order" },
@@ -11,16 +12,26 @@ const flow: Record<string, { next: string; label: string }> = {
   shipped: { next: "delivered", label: "Mark as delivered" },
 };
 
-export default function OrderActions({ itemId, status }: { itemId: number; status: string }) {
+export default function OrderActions({ orderId, status }: { orderId: number; status: string }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const step = flow[status];
   if (!step) return null;
 
   async function update(newStatus: string) {
-    if (newStatus === "cancelled" && !window.confirm("Cancel this order item? Stock will be restored.")) return;
+    if (newStatus === "cancelled") {
+      const ok = await confirmDialog({
+        title: "Cancel this order?",
+        text: "All products in this order will be cancelled and the stock will be restored.",
+        confirmText: "Yes, cancel order",
+        cancelText: "Keep order",
+        danger: true,
+      });
+      if (!ok) return;
+    }
+
     setLoading(true);
-    const res = await fetch(`/api/seller/orders/${itemId}`, {
+    const res = await fetch(`/api/seller/orders/${orderId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status: newStatus }),
@@ -29,7 +40,7 @@ export default function OrderActions({ itemId, status }: { itemId: number; statu
     setLoading(false);
 
     if (!res.ok) return toast.error(data.error ?? "Could not update");
-    toast.success(`Marked as ${newStatus}`);
+    toast.success(`Order marked as ${newStatus}`);
     router.refresh();
   }
 
