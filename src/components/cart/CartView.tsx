@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
-import { Minus, Plus, Trash2, ShoppingBag, Store, ArrowRight } from "lucide-react";
+import { Minus, Plus, Trash2, ShoppingBag, Store, ArrowRight, Truck } from "lucide-react";
 import { useCart, type CartItem } from "@/components/shared/CartProvider";
 import { taka } from "@/lib/format";
+import { DELIVERY_FEES } from "@/lib/delivery";
 
 export default function CartView() {
   const { items, ready, total, count, setQty, remove, clear } = useCart();
@@ -132,12 +133,21 @@ export default function CartView() {
           </div>
           <div className="flex justify-between">
             <dt className="text-ink-muted">Delivery</dt>
-            <dd className="font-medium text-primary-700">Free</dd>
+            <dd className="font-medium text-ink-muted">At checkout</dd>
           </div>
         </dl>
 
+        <div className="mt-5 rounded-xl bg-primary-50 p-3 text-xs leading-relaxed text-primary-900">
+          <p className="flex items-center gap-1.5 font-semibold">
+            <Truck className="h-4 w-4" /> Delivery charge (per seller)
+          </p>
+          <p className="mt-1">
+            Inside Dhaka {taka(DELIVERY_FEES.dhaka)} · Outside Dhaka {taka(DELIVERY_FEES.outside)}
+          </p>
+        </div>
+
         <div className="mt-5 flex items-center justify-between border-t border-line pt-5">
-          <span className="font-semibold text-ink">Total</span>
+          <span className="font-semibold text-ink">Subtotal</span>
           <span className="text-2xl font-bold text-primary-700">{taka(total)}</span>
         </div>
 
