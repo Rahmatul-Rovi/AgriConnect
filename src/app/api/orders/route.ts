@@ -4,6 +4,8 @@ import { withTransaction } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { calcCommission, round2, type CommissionRule } from "@/lib/commission";
 import { calcDelivery } from "@/lib/delivery";
+import { taka } from "@/lib/format";
+import { notifyTx, notifyAdminsTx } from "@/lib/notify";
 
 class OrderError extends Error {}
 
@@ -79,6 +81,7 @@ export async function POST(req: Request) {
         return {
           productId: p.id as number,
           sellerId: p.seller_id as number,
+          sellerUserId: p.seller_user_id as number,
           name: p.name as string,
           qty,
           unitPrice,
@@ -109,8 +112,63 @@ export async function POST(req: Request) {
            VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
           [order.id, l.productId, l.sellerId, l.name, l.qty, l.unitPrice, l.subtotal, l.commission]
         );
-        await db.query(`UPDATE products SET stock = stock - $1 WHERE id = $2`, [l.qty, l.productId]);
+
+        const {
+          rows: [updated],
+        } = await db.query(`UPDATE products SET stock = stock - $1 WHERE id = $2 RETURNING stock`, [l.qty, l.productId]);
+
+        const left = Number(updated.stock);
+        if (left === 0) {
+          await notifyTx(db, {
+            userId: l.sellerUserId,
+            type: "out_of_stock",
+            title: "Product sold out",
+            message: `"${l.name}" is out of stock. Add more stock to keep selling.`,
+            link: `/seller/products/${l.productId}/edit`,
+          });
+        } else if (left <= 10 && left + l.qty > 10) {
+          await notifyTx(db, {
+            userId: l.sellerUserId,
+            type: "low_stock",
+            title: "Low stock alert",
+            message: `Only ${left} left for "${l.name}".`,
+            link: `/seller/products/${l.productId}/edit`,
+          });
+        }
       }
+
+      await notifyTx(db, {
+        userId: session.userId,
+        type: "order_placed",
+        title: `Order #${order.id} placed`,
+        message: `${lines.length} product${lines.length === 1 ? "" : "s"} · Total ${taka(total)}. Sellers will confirm shortly.`,
+        link: `/orders/${order.id}`,
+      });
+
+      const bySeller = new Map<number, { count: number; sum: number }>();
+      for (const l of lines) {
+        const e = bySeller.get(l.sellerUserId) ?? { count: 0, sum: 0 };
+        e.count += 1;
+        e.sum += l.subtotal;
+        bySeller.set(l.sellerUserId, e);
+      }
+      for (const [userId, e] of bySeller) {
+        await notifyTx(db, {
+          userId,
+          type: "new_order",
+          title: `New order #${order.id}`,
+          message: `${shippingName} ordered ${e.count} product${e.count === 1 ? "" : "s"} worth ${taka(round2(e.sum))}.`,
+          link: "/seller/orders",
+        });
+      }
+
+      // Admin ke
+      await notifyAdminsTx(db, {
+        type: "new_order",
+        title: `New order #${order.id}`,
+        message: `${shippingName} placed an order of ${taka(total)}.`,
+        link: "/admin/orders",
+      });
 
       return order.id as number;
     });
