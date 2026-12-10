@@ -3,7 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
-import { Bell, CheckCheck, Store, BadgeCheck, XCircle } from "lucide-react";
+import {
+  Bell, CheckCheck, Store, BadgeCheck, XCircle, ShoppingBag, PackageCheck, Truck,
+  AlertTriangle, PackageX, Wallet, Ban, EyeOff, Eye, Sparkles, CircleCheck,
+} from "lucide-react";
 
 interface Item {
   id: number;
@@ -19,6 +22,24 @@ const icons: Record<string, { icon: typeof Bell; tone: string }> = {
   seller_application: { icon: Store, tone: "bg-amber-50 text-amber-600" },
   application_approved: { icon: BadgeCheck, tone: "bg-primary-50 text-primary-600" },
   application_rejected: { icon: XCircle, tone: "bg-red-50 text-red-600" },
+
+  welcome: { icon: Sparkles, tone: "bg-accent-400/15 text-accent-600" },
+
+  order_placed: { icon: ShoppingBag, tone: "bg-primary-50 text-primary-600" },
+  new_order: { icon: ShoppingBag, tone: "bg-blue-50 text-blue-600" },
+  order_confirmed: { icon: CircleCheck, tone: "bg-blue-50 text-blue-600" },
+  order_shipped: { icon: Truck, tone: "bg-indigo-50 text-indigo-600" },
+  order_delivered: { icon: PackageCheck, tone: "bg-primary-50 text-primary-600" },
+  order_cancelled: { icon: XCircle, tone: "bg-red-50 text-red-600" },
+
+  low_stock: { icon: AlertTriangle, tone: "bg-amber-50 text-amber-600" },
+  out_of_stock: { icon: PackageX, tone: "bg-red-50 text-red-600" },
+
+  settlement: { icon: Wallet, tone: "bg-primary-50 text-primary-600" },
+  seller_suspended: { icon: Ban, tone: "bg-red-50 text-red-600" },
+  seller_approved: { icon: BadgeCheck, tone: "bg-primary-50 text-primary-600" },
+  product_hidden: { icon: EyeOff, tone: "bg-amber-50 text-amber-600" },
+  product_shown: { icon: Eye, tone: "bg-primary-50 text-primary-600" },
 };
 
 function timeAgo(iso: string) {

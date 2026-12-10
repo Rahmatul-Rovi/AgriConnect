@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { sql } from "@/lib/db";
 import { signToken } from "@/lib/jwt";
 import { homeForRole, setSessionCookie } from "@/lib/auth";
+import { notify } from "@/lib/notify";
 
 export async function GET(req: Request) {
   const origin = process.env.NEXT_PUBLIC_APP_URL!;
@@ -14,7 +15,7 @@ export async function GET(req: Request) {
   const savedState = store.get("g_state")?.value;
   store.delete("g_state");
   const nextCookie = store.get("g_next")?.value;
-store.delete("g_next");
+  store.delete("g_next");
 
   const fail = (msg: string) =>
     NextResponse.redirect(`${origin}/login?error=${encodeURIComponent(msg)}`);
@@ -62,11 +63,19 @@ store.delete("g_next");
       VALUES (${profile.name ?? email.split("@")[0]}, ${email}, ${profile.sub}, ${profile.picture ?? null}, 'customer')
       RETURNING id, name, role`;
     user = created[0];
+
+    await notify({
+      userId: user.id,
+      type: "welcome",
+      title: "Welcome to AgriConnect!",
+      message: "Browse fresh products from trusted sellers, or apply to open your own store.",
+      link: "/products",
+    });
   }
 
   const token = await signToken({ userId: user.id, role: user.role, name: user.name });
   await setSessionCookie(token);
 
   const safeNext = nextCookie && nextCookie.startsWith("/") && !nextCookie.startsWith("//") ? nextCookie : null;
-return NextResponse.redirect(`${origin}${safeNext ?? homeForRole(user.role)}`);
+  return NextResponse.redirect(`${origin}${safeNext ?? homeForRole(user.role)}`);
 }
