@@ -4,6 +4,7 @@ import { z } from "zod";
 import { sql } from "@/lib/db";
 import { signToken } from "@/lib/jwt";
 import { setSessionCookie, homeForRole } from "@/lib/auth";
+import { notify } from "@/lib/notify";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters"),
@@ -34,6 +35,14 @@ export async function POST(req: Request) {
     INSERT INTO users (name, email, password_hash, phone, role)
     VALUES (${name}, ${email}, ${hash}, ${phone ?? null}, 'customer')
     RETURNING id, name, role`;
+
+  await notify({
+    userId: user.id,
+    type: "welcome",
+    title: "Welcome to AgriConnect!",
+    message: "Browse fresh products from trusted sellers, or apply to open your own store.",
+    link: "/products",
+  });
 
   const token = await signToken({ userId: user.id, role: user.role, name: user.name });
   await setSessionCookie(token);
