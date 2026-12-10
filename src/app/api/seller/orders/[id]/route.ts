@@ -4,6 +4,7 @@ import { withTransaction } from "@/lib/db";
 import { sellerGuard } from "@/lib/seller";
 import { round2 } from "@/lib/commission";
 import { deriveOrderStatus } from "@/lib/format";
+import { notifyTx } from "@/lib/notify";
 
 class HttpError extends Error {
   status: number;
@@ -75,6 +76,40 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
             [item.id, seller.id, gross, commission, round2(gross - commission)]
           );
         }
+      }
+
+      // Customer ke janano
+      const {
+        rows: [order],
+      } = await db.query(`SELECT customer_id FROM orders WHERE id = $1`, [orderId]);
+
+      const texts: Record<string, { title: string; message: string }> = {
+        confirmed: {
+          title: `Order #${orderId} confirmed`,
+          message: `${seller.store_name} confirmed your items and is preparing them.`,
+        },
+        shipped: {
+          title: `Order #${orderId} is on the way`,
+          message: `${seller.store_name} has shipped your items.`,
+        },
+        delivered: {
+          title: `Order #${orderId} delivered`,
+          message: `Your items from ${seller.store_name} were delivered. Thank you for shopping!`,
+        },
+        cancelled: {
+          title: `Order #${orderId} item cancelled`,
+          message: `${seller.store_name} cancelled your items from this order.`,
+        },
+      };
+
+      if (order) {
+        await notifyTx(db, {
+          userId: order.customer_id,
+          type: `order_${newStatus}`,
+          title: texts[newStatus].title,
+          message: texts[newStatus].message,
+          link: `/orders/${orderId}`,
+        });
       }
     });
 
