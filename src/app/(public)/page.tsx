@@ -13,6 +13,7 @@ import HowItWorks from "@/components/home/HowItWorks";
 import FAQ from "@/components/home/FAQ";
 import SellerCTA from "@/components/home/SellerCTA";
 import ScrollReveal from "@/components/ui/ScrollReveal";
+import ContactSection from "@/components/home/ContactSection";
 
 export const dynamic = "force-dynamic";
 
@@ -59,6 +60,10 @@ export default async function HomePage() {
       <ScrollReveal direction="up">
         <SellerCTA />
       </ScrollReveal>
+
+      <ContactSection>
+        
+      </ContactSection>
     </main>
   );
 }
