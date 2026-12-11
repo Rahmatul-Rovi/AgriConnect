@@ -8,10 +8,6 @@ const faqs = [
     a: "Browse products, add them to your cart and go to checkout. You need a free account to place an order, and you can sign up with email or Google in under a minute.",
   },
   {
-    q: "Can I buy from different sellers in one order?",
-    a: "Yes. Your cart can hold products from many stores. Each seller prepares and ships their own part, and you can track every item separately from the My Orders page.",
-  },
-  {
     q: "How do I pay?",
     a: "Currently we support cash on delivery. You pay in cash when you receive your products, so there is no need to share any card or bank details.",
   },
@@ -26,10 +22,6 @@ const faqs = [
   {
     q: "How can I become a seller?",
     a: "Create an account, click Become a Seller in the menu and fill in a short application. Our admin reviews it, and you get a notification once your store is approved.",
-  },
-  {
-    q: "What does AgriConnect charge sellers?",
-    a: "Sellers pay a small commission only when an order is delivered. There is no joining fee, and every seller can see exactly how their earnings are calculated on their dashboard.",
   },
 ];
 

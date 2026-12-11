@@ -54,20 +54,7 @@ export default function FreshArrivals({ products }: { products: ProductRow[] }) 
               ))}
             </div>
 
-            {/* Bottom Quick CTA Bar */}
-            <div className="mt-8 flex flex-col items-center justify-between gap-3 rounded-2xl border border-primary-100/90 bg-white/85 px-5 py-4 text-sm sm:flex-row">
-              <p className="font-medium text-ink-muted">
-                Looking for bulk or daily kitchen essentials?{" "}
-                <span className="font-semibold text-ink">Explore all listed harvests.</span>
-              </p>
-              <Link
-                href="/products"
-                className="group inline-flex items-center gap-1.5 font-bold text-primary-700 transition-colors hover:text-primary-800"
-              >
-                View full catalog
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </Link>
-            </div>
+            
           </>
         )}
       </div>
