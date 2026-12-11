@@ -93,7 +93,7 @@ export default function Hero({ sellers, products, categories }: Props) {
             </Link>
 
             <Link
-              href="/shops"
+              href="#sellers"
               className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white/90 px-6 py-3.5 text-sm font-semibold text-slate-800 shadow-sm backdrop-blur-sm transition-all hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-700 sm:text-base"
             >
               <Store className="h-4 w-4 text-emerald-600" />

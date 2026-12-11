@@ -7,7 +7,10 @@ export default function FeaturedSellers({ sellers }: { sellers: FeaturedSeller[]
   if (sellers.length === 0) return null;
 
   return (
-    <section className="mx-auto mt-24 max-w-7xl px-4 sm:px-6">
+   <section
+  id="sellers"
+  className="mx-auto mt-24 max-w-7xl px-4 sm:px-6"
+>
       <SectionHeading
         eyebrow="Trusted stores"
         title="Meet our sellers"
