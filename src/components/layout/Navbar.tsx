@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { Sprout, Search, LayoutDashboard, Store, Clock } from "lucide-react";
+import { Sprout, Search, Store, Clock } from "lucide-react";
 import { getSession } from "../../lib/auth";
 import { sql } from "../../lib/db";
 import CartLink from "../shared/CartLink";
-import LogoutButton from "../shared/LogoutButton";
 import NotificationBell from "../notifications/NotificationBell";
+import UserMenu from "./UserMenu";
 
 export default async function Navbar() {
   const session = await getSession();
@@ -17,18 +17,20 @@ export default async function Navbar() {
     applicationStatus = rows[0]?.status ?? null;
   }
 
+  const dashboard =
+    session?.role === "admin"
+      ? { href: "/admin", label: "Admin Panel" }
+      : session?.role === "seller"
+      ? { href: "/seller", label: "My Store" }
+      : session
+      ? { href: "/dashboard", label: "Dashboard" }
+      : null;
+
   const links = [
     { href: "/", label: "Home" },
     { href: "/products", label: "Products" },
-    ...(session && session.role !== "admin" ? [{ href: "/orders", label: "My Orders" }] : []),
+    ...(dashboard ? [dashboard] : []),
   ];
-
-  const dashboard =
-    session?.role === "admin"
-      ? { href: "/admin", label: "Admin Panel", icon: LayoutDashboard }
-      : session?.role === "seller"
-      ? { href: "/seller", label: "My Store", icon: Store }
-      : null;
 
   const canApply = !session || session.role === "customer";
   const pending = applicationStatus === "pending";
@@ -45,8 +47,6 @@ export default async function Navbar() {
           style: "bg-accent-400/15 text-accent-600 ring-1 ring-accent-400/40 hover:bg-accent-400/25",
         }
     : null;
-
-  const firstName = session?.name?.split(" ")[0];
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/85 backdrop-blur">
@@ -94,25 +94,12 @@ export default async function Navbar() {
           <CartLink />
 
           {session ? (
-            <>
-              {firstName && (
-                <span className="hidden text-sm text-ink-muted 2xl:block">
-                  Hi, <span className="font-semibold text-ink">{firstName}</span>
-                </span>
-              )}
-
-              {dashboard && (
-                <Link
-                  href={dashboard.href}
-                  className="flex items-center gap-2 rounded-xl bg-primary-600 px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primary-700 sm:px-4"
-                >
-                  <dashboard.icon className="h-4 w-4" />
-                  <span className="hidden sm:inline">{dashboard.label}</span>
-                </Link>
-              )}
-
-              <LogoutButton />
-            </>
+            <UserMenu
+              name={session.name}
+              email={session.email ?? ""}
+              avatarUrl={session.avatarUrl ?? null}
+              role={session.role}
+            />
           ) : (
             <>
               <Link href="/login" className="rounded-xl px-3 py-2.5 text-sm font-semibold text-ink hover:bg-primary-50 sm:px-4">
