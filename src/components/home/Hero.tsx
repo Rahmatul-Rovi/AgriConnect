@@ -30,30 +30,18 @@ export default function Hero({ sellers, products, categories }: Props) {
   ];
 
   return (
-    <section className="relative overflow-hidden bg-slate-900">
-      {/* 1. Background Image (Sharp & Clear on the Right Side) */}
+    <section className="relative overflow-hidden bg-sky-50">
+      {/* 1. Background Image (Your Custom Banner Image) */}
       <img
-        src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1920&q=85"
-        alt="Vibrant multi-vendor marketplace with fresh produce and local shops"
+        src="/images/hero-banner.jpeg"
+        alt="Vibrant multi-vendor marketplace with fresh rice, spices, vegetables, fruits, fish, and meat"
         className="absolute inset-0 h-full w-full object-cover object-right"
       />
 
-      {/* 2. Left-Side Progressive Blur Layer (Blurs left behind text, clear on right) */}
+      {/* 2. Subtle Gradient Overlay (Only for small/mobile screens so text stays readable over image) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 backdrop-blur-lg"
-        style={{
-          WebkitMaskImage:
-            "linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0.98) 42%, rgba(0,0,0,0) 72%)",
-          maskImage:
-            "linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0.98) 42%, rgba(0,0,0,0) 72%)",
-        }}
-      />
-
-      {/* 3. Left-to-Right Soft Gradient Overlay for Crisp Text Readability */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/95 via-white/85 to-transparent lg:via-white/70"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/95 via-white/80 to-transparent lg:from-white/50 lg:via-transparent lg:to-transparent"
       />
 
       {/* Main Content Container (Left Aligned) */}
@@ -81,7 +69,7 @@ export default function Hero({ sellers, products, categories }: Props) {
             order with confidence.
           </p>
 
-          {/* Action Buttons (Replaced Search Bar) */}
+          {/* Action Buttons */}
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <Link
               href="/products"
@@ -94,7 +82,7 @@ export default function Hero({ sellers, products, categories }: Props) {
 
             <Link
               href="#sellers"
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white/90 px-6 py-3.5 text-sm font-semibold text-slate-800 shadow-sm backdrop-blur-sm transition-all hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-700 sm:text-base"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white/95 px-6 py-3.5 text-sm font-semibold text-slate-800 shadow-sm backdrop-blur-sm transition-all hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-700 sm:text-base"
             >
               <Store className="h-4 w-4 text-emerald-600" />
               Browse Seller Shops
@@ -110,7 +98,7 @@ export default function Hero({ sellers, products, categories }: Props) {
               <Link
                 key={label}
                 href={`/products?category=${encodeURIComponent(label)}`}
-                className="group inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-white/90 px-3.5 py-1.5 text-xs font-medium text-slate-800 shadow-sm backdrop-blur-sm transition-all hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-700"
+                className="group inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-white/95 px-3.5 py-1.5 text-xs font-medium text-slate-800 shadow-sm backdrop-blur-sm transition-all hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-700"
               >
                 <Icon className="h-3.5 w-3.5 text-emerald-600 transition-transform duration-200 group-hover:scale-110" />
                 <span>{label}</span>
