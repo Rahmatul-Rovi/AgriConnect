@@ -12,6 +12,7 @@ import FeaturedSellers from "@/components/home/FeaturedSellers";
 import HowItWorks from "@/components/home/HowItWorks";
 import FAQ from "@/components/home/FAQ";
 import SellerCTA from "@/components/home/SellerCTA";
+import ScrollReveal from "@/components/ui/ScrollReveal";
 
 export const dynamic = "force-dynamic";
 
@@ -24,15 +25,40 @@ export default async function HomePage() {
   ]);
 
   return (
-    <main>
-      <Hero sellers={stats.sellers} products={stats.products} categories={categories.length} />
-      <TrustStrip />
-      <CategoryGrid categories={categories} />
-      <FreshArrivals products={products} />
-      <FeaturedSellers sellers={sellers} />
-      <HowItWorks />
-      <FAQ />
-      <SellerCTA />
+    <main className="overflow-x-hidden">
+      <Hero
+        sellers={stats.sellers}
+        products={stats.products}
+        categories={categories.length}
+      />
+
+      <ScrollReveal delay={0.1}>
+        <TrustStrip />
+      </ScrollReveal>
+
+      <ScrollReveal>
+        <CategoryGrid categories={categories} />
+      </ScrollReveal>
+
+      <ScrollReveal>
+        <FreshArrivals products={products} />
+      </ScrollReveal>
+
+      <ScrollReveal>
+        <FeaturedSellers sellers={sellers} />
+      </ScrollReveal>
+
+      <ScrollReveal>
+        <HowItWorks />
+      </ScrollReveal>
+
+      <ScrollReveal>
+        <FAQ />
+      </ScrollReveal>
+
+      <ScrollReveal direction="up">
+        <SellerCTA />
+      </ScrollReveal>
     </main>
   );
 }
