@@ -6,6 +6,8 @@ export interface Session {
   userId: number;
   role: Role;
   name: string;
+  email?: string;
+  avatarUrl?: string | null;
 }
 
 export const COOKIE_NAME = "agri_token";

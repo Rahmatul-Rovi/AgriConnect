@@ -17,7 +17,12 @@ export async function proxy(req: NextRequest) {
     if (session.role !== "admin") return NextResponse.redirect(new URL("/", req.url));
   }
 
-  if (pathname.startsWith("/seller") || pathname.startsWith("/checkout") || pathname.startsWith("/orders")) {
+  if (
+    pathname.startsWith("/seller") ||
+    pathname.startsWith("/checkout") ||
+    pathname.startsWith("/orders") ||
+    pathname.startsWith("/dashboard")
+  ) {
     if (!session) return toLogin();
   }
 
@@ -30,5 +35,13 @@ export async function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/seller/:path*", "/checkout/:path*", "/orders/:path*", "/login", "/register"],
+  matcher: [
+    "/admin/:path*",
+    "/seller/:path*",
+    "/checkout/:path*",
+    "/orders/:path*",
+    "/dashboard/:path*",
+    "/login",
+    "/register",
+  ],
 };

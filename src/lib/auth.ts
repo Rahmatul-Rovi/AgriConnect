@@ -10,10 +10,16 @@ export async function getSession(): Promise<Session | null> {
   const payload = await verifyToken(token);
   if (!payload) return null;
 
-  const rows = await sql`SELECT name, role FROM users WHERE id = ${payload.userId}`;
+  const rows = await sql`SELECT name, role, email, avatar_url FROM users WHERE id = ${payload.userId}`;
   if (rows.length === 0) return null;
 
-  return { userId: payload.userId, name: rows[0].name, role: rows[0].role };
+  return {
+    userId: payload.userId,
+    name: rows[0].name,
+    role: rows[0].role,
+    email: rows[0].email,
+    avatarUrl: rows[0].avatar_url,
+  };
 }
 
 export async function setSessionCookie(token: string) {
