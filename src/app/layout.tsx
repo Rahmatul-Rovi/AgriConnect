@@ -7,7 +7,10 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
-  title: "AgriConnect | Multi-Vendor Agricultural Marketplace",
+  title: {
+    default: "AgriConnect | Multi-Vendor Agricultural Marketplace",
+    template: "%s | AgriConnect",
+  },
   description: "Connecting producers, empowering businesses, simplifying commerce.",
 };
 

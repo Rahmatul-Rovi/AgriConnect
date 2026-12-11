@@ -33,7 +33,7 @@ export default function ScrollReveal({
     <motion.div
       initial={getInitialPosition()}
       whileInView={{ opacity: 1, x: 0, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
+      viewport={{ once: true, amount: 0.30 }}
       transition={{
         duration: 0.6,
         delay: delay,
