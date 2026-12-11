@@ -94,3 +94,17 @@ body {
 .swal2-timer-progress-bar {
   background: var(--color-primary-500);
 }
+
+@keyframes categoryMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-category-marquee {
+  animation: categoryMarquee 28s linear infinite;
+  will-change: transform;
+}

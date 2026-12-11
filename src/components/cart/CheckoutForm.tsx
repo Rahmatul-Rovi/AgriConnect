@@ -20,9 +20,11 @@ const AREAS = [
 export default function CheckoutForm({
   defaultName,
   defaultPhone,
+  defaultAddress,
 }: {
   defaultName: string;
   defaultPhone: string;
+  defaultAddress: string;
 }) {
   const router = useRouter();
   const { items, ready, total, clear } = useCart();
@@ -113,6 +115,7 @@ export default function CheckoutForm({
                 id="address"
                 name="address"
                 rows={3}
+                defaultValue={defaultAddress}
                 required
                 placeholder="House, road, area, district"
                 className="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/60 focus:border-primary-500 focus:outline-none focus:ring-4 focus:ring-primary-100"
