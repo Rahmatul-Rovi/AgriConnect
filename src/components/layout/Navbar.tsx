@@ -29,6 +29,7 @@ export default async function Navbar() {
   const links = [
     { href: "/", label: "Home" },
     { href: "/products", label: "Products" },
+    { href: "/sellers", label: "Sellers" },
     ...(dashboard ? [dashboard] : []),
   ];
 

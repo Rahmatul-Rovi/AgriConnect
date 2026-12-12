@@ -1,8 +1,8 @@
 import {
   getCategoriesWithCount,
   getLatestProducts,
-  getMarketStats,
   getFeaturedSellers,
+  getSellerCount,
 } from "@/lib/queries";
 import Hero from "@/components/home/Hero";
 import TrustStrip from "@/components/home/TrustStrip";
@@ -18,20 +18,16 @@ import ContactSection from "@/components/home/ContactSection";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [categories, products, stats, sellers] = await Promise.all([
+  const [categories, products, sellers, sellerCount] = await Promise.all([
     getCategoriesWithCount(),
     getLatestProducts(8),
-    getMarketStats(),
-    getFeaturedSellers(6),
+    getFeaturedSellers(3),
+    getSellerCount(),
   ]);
 
   return (
     <main className="overflow-x-hidden">
-      <Hero
-        sellers={stats.sellers}
-        products={stats.products}
-        categories={categories.length}
-      />
+      <Hero sellers={sellerCount} products={products.length} categories={categories.length} />
 
       <ScrollReveal delay={0.1}>
         <TrustStrip />
@@ -46,7 +42,7 @@ export default async function HomePage() {
       </ScrollReveal>
 
       <ScrollReveal>
-        <FeaturedSellers sellers={sellers} />
+        <FeaturedSellers sellers={sellers} total={sellerCount} />
       </ScrollReveal>
 
       <ScrollReveal>
@@ -61,9 +57,7 @@ export default async function HomePage() {
         <SellerCTA />
       </ScrollReveal>
 
-      <ContactSection>
-        
-      </ContactSection>
+      <ContactSection />
     </main>
   );
 }
