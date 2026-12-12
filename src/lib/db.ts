@@ -1,4 +1,4 @@
-import { neon, neonConfig, Pool } from "@neondatabase/serverless";
+import { neon, neonConfig, Pool, type PoolClient } from "@neondatabase/serverless";
 import ws from "ws";
 
 if (!process.env.DATABASE_URL) {
@@ -7,11 +7,9 @@ if (!process.env.DATABASE_URL) {
 
 neonConfig.webSocketConstructor = ws;
 
-// Normal queries (fast, HTTP)
 export const sql = neon(process.env.DATABASE_URL);
 
-// Transactions (order place korar moto jaygay)
-export type Tx = Awaited<ReturnType<Pool["connect"]>>;
+export type Tx = PoolClient;
 
 export async function withTransaction<T>(fn: (db: Tx) => Promise<T>): Promise<T> {
   const pool = new Pool({ connectionString: process.env.DATABASE_URL });

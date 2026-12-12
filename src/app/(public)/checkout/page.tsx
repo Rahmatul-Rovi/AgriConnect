@@ -24,13 +24,16 @@ export default async function CheckoutPage() {
     );
   }
 
- const [user] = await sql`SELECT name, phone, address FROM users WHERE id = ${session.userId}`;
+  const [user] = await sql`SELECT name, phone, address FROM users WHERE id = ${session.userId}`;
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
       <h1 className="text-3xl font-bold text-ink">Checkout</h1>
-      <CheckoutForm defaultName={user?.name ?? ""} defaultPhone={user?.phone ?? ""} />
-      <CheckoutForm defaultName={user?.name ?? ""} defaultPhone={user?.phone ?? ""} defaultAddress={user?.address ?? ""} />
+      <CheckoutForm
+        defaultName={user?.name ?? ""}
+        defaultPhone={user?.phone ?? ""}
+        defaultAddress={user?.address ?? ""}
+      />
     </main>
   );
 }
