@@ -5,7 +5,6 @@ import SectionHeading from "./SectionHeading";
 import SellerCard from "@/components/shared/SellerCard";
 
 export default function FeaturedSellers({ sellers, total }: { sellers: FeaturedSeller[]; total: number }) {
-
   if (sellers.length === 0) return null;
 
   const more = total - sellers.length;
@@ -16,8 +15,6 @@ export default function FeaturedSellers({ sellers, total }: { sellers: FeaturedS
         eyebrow="Trusted stores"
         title="Meet our sellers"
         subtitle="Farmers and suppliers who sell directly on AgriConnect"
-        href="/sellers"
-        hrefLabel="See all sellers"
       />
 
       <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
