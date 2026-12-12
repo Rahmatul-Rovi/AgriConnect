@@ -2,11 +2,12 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { sql } from "@/lib/db";
 import { signToken } from "@/lib/jwt";
-import { homeForRole, setSessionCookie } from "@/lib/auth";
+import { setSessionCookie, homeForRole } from "@/lib/auth";
 import { notify } from "@/lib/notify";
+import { getOrigin } from "@/lib/origin";
 
 export async function GET(req: Request) {
-  const origin = process.env.NEXT_PUBLIC_APP_URL!;
+  const origin = getOrigin(req);
   const url = new URL(req.url);
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
@@ -17,9 +18,9 @@ export async function GET(req: Request) {
   const nextCookie = store.get("g_next")?.value;
   store.delete("g_next");
 
-  const fail = (msg: string) =>
-    NextResponse.redirect(`${origin}/login?error=${encodeURIComponent(msg)}`);
+  const fail = (msg: string) => NextResponse.redirect(`${origin}/login?error=${encodeURIComponent(msg)}`);
 
+  if (url.searchParams.get("error")) return fail("Google login was cancelled.");
   if (!code || !state || state !== savedState) return fail("Google login failed. Please try again.");
 
   // 1) code -> access token
@@ -28,13 +29,16 @@ export async function GET(req: Request) {
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
       code,
-      client_id: process.env.GOOGLE_CLIENT_ID!,
-      client_secret: process.env.GOOGLE_CLIENT_SECRET!,
+      client_id: (process.env.GOOGLE_CLIENT_ID ?? "").trim(),
+      client_secret: (process.env.GOOGLE_CLIENT_SECRET ?? "").trim(),
       redirect_uri: `${origin}/api/auth/google/callback`,
       grant_type: "authorization_code",
     }),
   });
-  if (!tokenRes.ok) return fail("Could not verify with Google.");
+  if (!tokenRes.ok) {
+    console.error("Google token error:", await tokenRes.text());
+    return fail("Could not verify with Google.");
+  }
   const { access_token } = await tokenRes.json();
 
   // 2) access token -> profile

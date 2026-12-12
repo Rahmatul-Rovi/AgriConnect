@@ -1,13 +1,14 @@
 import { NextResponse } from "next/server";
 import { randomBytes } from "crypto";
+import { getOrigin } from "@/lib/origin";
 
 export async function GET(req: Request) {
   const state = randomBytes(16).toString("hex");
-  const origin = process.env.NEXT_PUBLIC_APP_URL!;
+  const origin = getOrigin(req);
   const next = new URL(req.url).searchParams.get("next");
 
   const params = new URLSearchParams({
-    client_id: process.env.GOOGLE_CLIENT_ID!,
+    client_id: (process.env.GOOGLE_CLIENT_ID ?? "").trim(),
     redirect_uri: `${origin}/api/auth/google/callback`,
     response_type: "code",
     scope: "openid email profile",
